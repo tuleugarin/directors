@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-коды</title>
+<style>body{font-family:"Noto Serif",Arial,sans-serif;margin:16px;max-width:900px}input{padding:8px;width:100%;max-width:360px;font-size:16px}
+.it{display:flex;gap:14px;align-items:center;border-bottom:1px solid #ddd;padding:10px 0}.it img{width:110px;height:110px}
+.it b{display:block}.it a{display:inline-block;margin-top:6px;padding:5px 10px;background:#8a3b2a;color:#fff;text-decoration:none;border-radius:6px;font-size:14px}small{color:#666;word-break:break-all}</style>
+<link rel="stylesheet" href="fonts.css"><script src="xlsx.mini.min.js"></script><script src="qrcode.js"></script></head>
+<body><h2>QR-коды сотрудников</h2>
+<p>Найдите человека по фамилии или ID и нажмите «Скачать PNG».</p>
+<input id="q" placeholder="Поиск: фамилия или T026"><div id="list">Загрузка…</div>
+<script>
+var base=location.href.replace(/qr\.html.*$/,"");var ALL=[];
+function mk(url){var q=qrcode(0,"M");q.addData(url);q.make();var n=q.getModuleCount(),s=10,m=3,c=document.createElement("canvas");c.width=c.height=(n+2*m)*s;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*s,(r+m)*s,s,s);return c.toDataURL("image/png");}
+function show(f){f=(f||"").toLowerCase();var h="";ALL.forEach(function(p){if(f&&(p.id+" "+p.n).toLowerCase().indexOf(f)<0)return;var u=base+"#"+p.id;
+ if(!p.d)p.d=mk(u);h+='<div class="it"><img src="'+p.d+'"><div><b>'+p.id+" · "+p.n.replace(/</g,"&lt;")+'</b><small>'+u+'</small><br><a download="'+p.id+'.png" href="'+p.d+'">Скачать PNG</a></div></div>';});
+ document.getElementById("list").innerHTML=h||"Ничего не найдено";}
+fetch("data.xlsx?v="+Date.now()).then(function(r){return r.arrayBuffer();}).then(function(b){var wb=XLSX.read(b,{type:"array"});var ws=wb.Sheets["Адамдар"]||wb.Sheets[wb.SheetNames[0]];
+ XLSX.utils.sheet_to_json(ws,{defval:"",raw:false}).forEach(function(r){var id=String(r["ID"]||"").trim().toUpperCase();if(id)ALL.push({id:id,n:String(r["ФИО"]||"")});});show("");})
+.catch(function(e){document.getElementById("list").textContent="Ошибка загрузки data.xlsx: "+e.message;});
+document.getElementById("q").addEventListener("input",function(){show(this.value);});
+</script></body></html>
