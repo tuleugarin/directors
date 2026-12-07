@@ -15,7 +15,7 @@ function show(f){f=(f||"").toLowerCase();var h="";ALL.forEach(function(p){if(f&&
  if(!p.d)p.d=mk(u);h+='<div class="it"><img src="'+p.d+'"><div><b>'+p.id+" · "+p.n.replace(/</g,"&lt;")+'</b><small>'+u+'</small><br><a download="'+p.id+'.png" href="'+p.d+'">Скачать PNG</a></div></div>';});
  document.getElementById("list").innerHTML=h||"Ничего не найдено";}
 fetch("data.xlsx?v="+Date.now()).then(function(r){return r.arrayBuffer();}).then(function(b){var wb=XLSX.read(b,{type:"array"});var ws=wb.Sheets["Адамдар"]||wb.Sheets[wb.SheetNames[0]];
- XLSX.utils.sheet_to_json(ws,{defval:"",raw:false}).forEach(function(r){var id=String(r["ID"]||"").trim().toUpperCase();if(id)ALL.push({id:id,n:String(r["ФИО"]||"")});});show("");})
+ XLSX.utils.sheet_to_json(ws,{defval:"",raw:false}).forEach(function(r){var id="",n="";for(var k in r){var kl=k.trim().toLowerCase();if(kl==="id")id=String(r[k]||"").trim().toUpperCase();else if(kl.indexOf("фио")>=0)n=String(r[k]||"");}if(id)ALL.push({id:id,n:n});});show("");})
 .catch(function(e){document.getElementById("list").textContent="Ошибка загрузки data.xlsx: "+e.message;});
 document.getElementById("q").addEventListener("input",function(){show(this.value);});
 </script></body></html>

@@ -43,14 +43,16 @@ function getId(){
   if(h) return h;
   try{return (new URLSearchParams(location.search).get("id")||"").trim().toUpperCase();}catch(e){return "";}
 }
+function rid(r){for(var k in r){if(k.trim().toLowerCase()==="id")return String(r[k]||"").trim().toUpperCase();}return "";}
 var ROWS=null,app=document.getElementById("app");
 function msg(t,s){app.innerHTML='<div class="card msg"><h1>'+t+'</h1><p style="color:var(--muted)">'+(s||"")+'</p></div>';}
 function render(){
   if(!ROWS) return;
   var id=getId(),p=null;
-  for(var i=0;i<ROWS.length;i++){if(String(ROWS[i]["ID"]||"").trim().toUpperCase()===id){p=ROWS[i];break;}}
+  for(var i=0;i<ROWS.length;i++){if(rid(ROWS[i])===id){p=ROWS[i];break;}}
   if(!p){msg(id?"Профиль табылмады / Профиль не найден":"QR-кодты сканерлеңіз / Отсканируйте QR-код",id?"Сілтемені немесе QR-кодты тексеріңіз.":"Бұл бетте тек QR-кодқа сәйкес адам көрсетіледі.");document.title="Мектеп басшылары";return;}
-  var g=function(k){return String(p[k]==null?"":p[k]).trim();};
+  var NEED={"ФИО":["фио"],"Годы жизни":["годы","жылдар"],"Должность":["должност","лауазым"],"Описание":["описани"],"Категория":["категор","санат"],"Биография":["биограф","өмірбаян"]};
+  var g=function(k){var n=NEED[k],ks=Object.keys(p);for(var i=0;i<ks.length;i++){var kk=ks[i].toLowerCase();for(var j=0;j<n.length;j++){if(kk.indexOf(n[j])>=0)return String(p[ks[i]]==null?"":p[ks[i]]).trim();}}return "";};
   var name=g("ФИО"),years=g("Годы жизни"),role=g("Должность"),bio=g("Описание"),cat=g("Категория"),bg=g("Биография");
   document.title=name;
   var h='<div class="card">';
