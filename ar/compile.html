@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AR: суреттерді дайындау</title>
+<style>
+body{font-family:Georgia,serif;max-width:720px;margin:24px auto;padding:0 16px;line-height:1.5;color:#222}
+button{font-size:16px;padding:10px 16px;margin:6px 0}
+pre{background:#f4f1ea;padding:12px;overflow:auto;font-size:13px}
+.ok{color:#176b2c}.err{color:#a11}
+</style></head><body>
+<h2>AR суреттерін дайындау (бір рет жасалады)</h2>
+<p>1) Файл атын тану ID-мен беріңіз: <b>T006.jpg</b>, <b>T007.jpg</b>… Макет белгісі үшін: <b>M001.jpg</b>.<br>
+2) Сурет — стендке жапсырылған <b>тек фото бөлігі</b> (жазусыз, QR-сыз), видео осы өлшемде ойнайды.<br>
+3) Төмендегі батырмамен барлығын таңдаңыз.</p>
+<input type="file" id="f" accept="image/*" multiple><br>
+<button id="go" disabled>Дайындау</button>
+<p id="log"></p>
+<div id="out" style="display:none">
+<p><a id="dl" download="targets.mind"><button>targets.mind жүктеу</button></a></p>
+<p>Төмендегіні <b>config.json</b> ретінде сақтаңыз (қажет болса scale/x/y өзгертіңіз):</p>
+<pre id="cfg"></pre>
+<a id="dl2" download="config.json"><button>config.json жүктеу</button></a>
+</div>
+<script type="module" src="lib/mindar-image.prod.js"></script>
+<script type="module">
+const f=document.getElementById('f'),go=document.getElementById('go'),log=document.getElementById('log');
+f.onchange=()=>{go.disabled=!f.files.length;log.textContent=f.files.length+' сурет таңдалды'};
+const load=file=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+go.onclick=async()=>{
+  try{
+    go.disabled=true;
+    const files=[...f.files].sort((a,b)=>a.name.localeCompare(b.name));
+    const imgs=[];for(const x of files)imgs.push(await load(x));
+    const c=new window.MINDAR.IMAGE.Compiler();
+    await c.compileImageTargets(imgs,p=>{log.textContent='Жұмыс жүруде: '+p.toFixed(0)+'%'});
+    const buf=await c.exportData();
+    document.getElementById('dl').href=URL.createObjectURL(new Blob([buf]));
+    const cfg={mind:'targets.mind',targets:files.map(x=>{const id=x.name.replace(/\.[^.]+$/,'');
+      return {id,video:'videos/'+id+'.mp4',scale:1,x:0,y:0,bio:id.startsWith('M')?'':'../index.html#'+id}})};
+    const txt=JSON.stringify(cfg,null,2);
+    document.getElementById('cfg').textContent=txt;
+    document.getElementById('dl2').href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));
+    document.getElementById('out').style.display='block';
+    log.innerHTML='<span class="ok">Дайын. Реті: '+files.map(x=>x.name).join(', ')+'</span>';
+  }catch(e){log.innerHTML='<span class="err">Қате: '+e+'</span>';go.disabled=false}
+};
+</script></body></html>
